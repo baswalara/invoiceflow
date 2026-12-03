@@ -1,9 +1,66 @@
 import { useRef, useState, type DragEvent } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { CheckCircle2, FileText, RefreshCw, ScanText, ShieldCheck, Trash2, UploadCloud } from 'lucide-react'
+import {
+  CheckCircle2,
+  FileText,
+  Play,
+  RefreshCw,
+  ScanText,
+  ShieldCheck,
+  Sparkles,
+  Trash2,
+  UploadCloud,
+} from 'lucide-react'
 import { api, ApiError } from '../api/client'
+import { StatusBadge } from '../components/StatusBadge'
 
 const MAX_BYTES = 10 * 1024 * 1024
+
+interface DemoInvoice {
+  filename: string
+  title: string
+  scenario: string
+  expectedBadge: 'APPROVE' | 'REVIEW' | 'REJECT'
+  amountLabel: string
+}
+
+const DEMO_INVOICES: DemoInvoice[] = [
+  {
+    filename: '01_happy_path_acme.pdf',
+    title: 'Acme Services Pvt Ltd',
+    scenario: 'Clean native PDF · PO-2026-001',
+    expectedBadge: 'APPROVE',
+    amountLabel: 'INR 50,000.00',
+  },
+  {
+    filename: '02_scanned_northstar.pdf',
+    title: 'Northstar Office Supplies',
+    scenario: 'Scanned image PDF · Triggers OCR fallback',
+    expectedBadge: 'APPROVE',
+    amountLabel: 'INR 22,500.00',
+  },
+  {
+    filename: '04a_split_po_part1.pdf',
+    title: 'Acme Services (Split PO)',
+    scenario: 'Cumulative balance check · PO-2026-001',
+    expectedBadge: 'APPROVE',
+    amountLabel: 'INR 40,000.00',
+  },
+  {
+    filename: '05_missing_po_bluepeak.pdf',
+    title: 'BluePeak Technologies',
+    scenario: 'Missing PO reference · Inferred candidate',
+    expectedBadge: 'REVIEW',
+    amountLabel: 'INR 35,000.00',
+  },
+  {
+    filename: '06_blocked_redstone.pdf',
+    title: 'Redstone Trading',
+    scenario: 'Blocked vendor in master · Hard stop',
+    expectedBadge: 'REJECT',
+    amountLabel: 'INR 10,000.00',
+  },
+]
 
 export function ProcessInvoicePage() {
   const navigate = useNavigate()
@@ -11,6 +68,7 @@ export function ProcessInvoicePage() {
   const [file, setFile] = useState<File | null>(null)
   const [dragging, setDragging] = useState(false)
   const [submitting, setSubmitting] = useState(false)
+  const [loadingDemo, setLoadingDemo] = useState<string | null>(null)
   const [uploadProgress, setUploadProgress] = useState<number>(0)
   const [error, setError] = useState<string | null>(null)
 
@@ -40,13 +98,12 @@ export function ProcessInvoicePage() {
     selectFile(e.dataTransfer.files?.[0] ?? null)
   }
 
-  async function handleSubmit() {
-    if (!file || submitting) return
+  async function uploadFile(targetFile: File) {
     setError(null)
     setSubmitting(true)
     setUploadProgress(0)
     try {
-      const res = await api.uploadInvoiceWithProgress(file, (pct) => setUploadProgress(pct))
+      const res = await api.uploadInvoiceWithProgress(targetFile, (pct) => setUploadProgress(pct))
       navigate(`/runs/${res.run_id}`)
     } catch (err) {
       setError(err instanceof ApiError ? err.message : 'Upload failed. Please try again.')
@@ -54,8 +111,33 @@ export function ProcessInvoicePage() {
     }
   }
 
+  async function handleSubmit() {
+    if (!file || submitting) return
+    await uploadFile(file)
+  }
+
+  async function handleDemoInvoice(demo: DemoInvoice, runImmediately: boolean) {
+    if (submitting || loadingDemo) return
+    setError(null)
+    setLoadingDemo(demo.filename)
+    try {
+      const res = await fetch(`/demo-invoices/${demo.filename}`)
+      if (!res.ok) throw new Error(`Failed to fetch sample PDF (${res.status})`)
+      const blob = await res.blob()
+      const sampleFile = new File([blob], demo.filename, { type: 'application/pdf' })
+      selectFile(sampleFile)
+      if (runImmediately) {
+        await uploadFile(sampleFile)
+      }
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Unable to load sample invoice PDF.')
+    } finally {
+      setLoadingDemo(null)
+    }
+  }
+
   return (
-    <div className="mx-auto max-w-2xl space-y-5">
+    <div className="mx-auto max-w-3xl space-y-5">
       <div className="if-card p-6">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
@@ -187,6 +269,68 @@ export function ProcessInvoicePage() {
             {submitting ? 'Processing...' : 'Process Invoice'}
           </button>
         </div>
+      </div>
+
+      {/* 5 Sample Demo Invoices */}
+      <div className="if-card p-6">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-2">
+            <Sparkles className="h-4 w-4 text-[var(--if-accent)]" aria-hidden="true" />
+            <h3 className="text-sm font-semibold text-[var(--if-text-primary)]">
+              Sample Demo Invoices (5)
+            </h3>
+          </div>
+          <span className="text-[11px] text-[var(--if-text-secondary)]">
+            Load or run a real PDF directly from the browser
+          </span>
+        </div>
+
+        <ul className="mt-4 divide-y divide-[var(--if-border)]">
+          {DEMO_INVOICES.map((demo) => {
+            const busy = loadingDemo === demo.filename
+            return (
+              <li
+                key={demo.filename}
+                className="flex flex-wrap items-center justify-between gap-3 py-3 first:pt-1 last:pb-1"
+              >
+                <div className="min-w-0">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="text-xs font-semibold text-[var(--if-text-primary)]">
+                      {demo.title}
+                    </span>
+                    <StatusBadge value={demo.expectedBadge} />
+                    <span className="if-tabular text-[11px] font-medium text-[var(--if-text-secondary)]">
+                      {demo.amountLabel}
+                    </span>
+                  </div>
+                  <div className="mt-0.5 text-[11.5px] text-[var(--if-text-secondary)]">
+                    {demo.scenario} · <code className="text-[11px]">{demo.filename}</code>
+                  </div>
+                </div>
+
+                <div className="flex shrink-0 items-center gap-2">
+                  <button
+                    type="button"
+                    disabled={submitting || Boolean(loadingDemo)}
+                    onClick={() => handleDemoInvoice(demo, false)}
+                    className="if-pressable rounded-lg border border-[var(--if-border-strong)] bg-white px-3 py-1.5 text-xs font-medium text-[var(--if-text-primary)] hover:bg-[var(--if-bg-primary)] disabled:opacity-45"
+                  >
+                    {busy ? 'Loading...' : 'Select'}
+                  </button>
+                  <button
+                    type="button"
+                    disabled={submitting || Boolean(loadingDemo)}
+                    onClick={() => handleDemoInvoice(demo, true)}
+                    className="if-pressable inline-flex items-center gap-1 rounded-lg bg-[var(--if-accent)] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[var(--if-accent-hover)] disabled:opacity-45"
+                  >
+                    <Play className="h-3 w-3" aria-hidden="true" />
+                    <span>Run</span>
+                  </button>
+                </div>
+              </li>
+            )
+          })}
+        </ul>
       </div>
 
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">

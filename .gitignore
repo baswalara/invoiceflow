@@ -18,3 +18,4 @@ backend/.pytest_cache/
 *.pdf
 !backend/tests/fixtures/*.pdf
 !scripts/demo_invoices/*.pdf
+!frontend/public/demo-invoices/*.pdf
