@@ -1,6 +1,6 @@
 services:
   - type: web
-    name: invoiceflow-api-zldl
+    name: invoiceflow-api
     runtime: docker
     plan: free
     region: singapore
@@ -36,7 +36,7 @@ services:
         value: "0.90"
 
   - type: web
-    name: invoiceflow-frontend-zldl
+    name: invoiceflow-frontend
     runtime: static
     rootDir: frontend
     buildCommand: npm ci && npm run build
