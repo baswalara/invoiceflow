@@ -81,6 +81,27 @@ export function LoginPage({ onSuccess }: { onSuccess: () => void }) {
               {!loading && <ArrowRight className="h-4 w-4" aria-hidden="true" />}
             </button>
           </form>
+
+          <div className="mt-5 rounded-xl border border-[var(--if-border)] bg-[var(--if-bg-primary)] p-3.5">
+            <div className="flex items-center justify-between gap-2">
+              <span className="if-eyebrow text-[10px] text-[var(--if-text-secondary)]">
+                Temporary Password
+              </span>
+              <button
+                type="button"
+                onClick={() => setPassword('demo_login_admin')}
+                className="text-[11px] font-semibold text-[var(--if-accent-text)] hover:underline"
+              >
+                Fill password
+              </button>
+            </div>
+            <code className="if-tabular mt-1 block text-xs font-semibold text-[var(--if-text-primary)]">
+              demo_login_admin
+            </code>
+            <p className="mt-2 text-[11px] leading-relaxed text-[var(--if-text-secondary)]">
+              * This password is only for temporary purposes now. When the site will be deployed, this section will be removed and a new password would be generated and given to the user.
+            </p>
+          </div>
         </div>
       </div>
     </div>
