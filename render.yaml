@@ -1,6 +1,6 @@
 services:
   - type: web
-    name: invoiceflow-api
+    name: invoiceflow-api-zldl
     runtime: docker
     plan: free
     region: singapore
@@ -13,13 +13,13 @@ services:
       - key: DATABASE_URL
         sync: false
       - key: SUPABASE_URL
-        sync: false
+        value: https://pcdkovaojihgddbpvnyl.supabase.co
       - key: SUPABASE_SERVICE_ROLE_KEY
         sync: false
       - key: SUPABASE_STORAGE_BUCKET
         value: invoice-documents
       - key: FRONTEND_ORIGIN
-        value: https://invoiceflow-frontend.onrender.com
+        value: https://invoiceflow-frontend-zldl.onrender.com
       - key: DEMO_PASSWORD
         sync: false
       - key: SESSION_SECRET
@@ -36,7 +36,7 @@ services:
         value: "0.90"
 
   - type: web
-    name: invoiceflow-frontend
+    name: invoiceflow-frontend-zldl
     runtime: static
     rootDir: frontend
     buildCommand: npm ci && npm run build
@@ -44,7 +44,7 @@ services:
     autoDeployTrigger: commit
     envVars:
       - key: VITE_API_BASE_URL
-        value: https://invoiceflow-api.onrender.com
+        value: https://invoiceflow-api-zldl.onrender.com
     routes:
       - type: rewrite
         source: /*
