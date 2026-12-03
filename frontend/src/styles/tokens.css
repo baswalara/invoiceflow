@@ -1,0 +1,126 @@
+:root {
+  /* Fintech SaaS Color System */
+  --if-bg-primary: #f5f7fa;
+  --if-bg-secondary: #edf1f6;
+  --if-bg-sidebar: #101828;
+  --if-bg-sidebar-hover: rgba(255, 255, 255, 0.06);
+  --if-bg-sidebar-active: rgba(19, 184, 166, 0.14);
+  --if-bg-card: #ffffff;
+  --if-bg-header: rgba(255, 255, 255, 0.86);
+
+  /* Typography */
+  --if-text-primary: #172033;
+  --if-text-secondary: #667085;
+  --if-text-muted: #8492a6;
+  --if-text-sidebar: #cbd5e1;
+  --if-text-sidebar-muted: #64748b;
+
+  /* Borders & Focus */
+  --if-border: #e5eaf0;
+  --if-border-strong: #cfd8e3;
+  --if-focus-ring: #13b8a6;
+
+  /* Primary Teal Accent */
+  --if-accent: #13b8a6;
+  --if-accent-hover: #0d9488;
+  --if-accent-light: #ccfbf1;
+  --if-accent-text: #0f766e;
+
+  /* Semantic Statuses */
+  --if-success: #16a36a;
+  --if-success-bg: rgba(22, 163, 106, 0.1);
+  --if-success-text: #117a4f;
+  --if-success-border: rgba(22, 163, 106, 0.25);
+
+  --if-warning: #d99a27;
+  --if-warning-bg: rgba(217, 154, 39, 0.12);
+  --if-warning-text: #9a6708;
+  --if-warning-border: rgba(217, 154, 39, 0.28);
+
+  --if-error: #dc5555;
+  --if-danger-bg: rgba(220, 85, 85, 0.1);
+  --if-danger-text: #b43434;
+  --if-danger-border: rgba(220, 85, 85, 0.26);
+
+  --if-neutral-bg: #edf1f6;
+  --if-neutral-text: #475467;
+  --if-neutral-border: #d8e0ea;
+
+  /* Radii & Shadows */
+  --if-radius-sm: 0.5rem;
+  --if-radius-md: 0.75rem;
+  --if-radius-lg: 0.875rem;
+  --if-shadow-card: 0 1px 2px rgba(16, 24, 40, 0.04), 0 1px 3px rgba(16, 24, 40, 0.03);
+  --if-shadow-elevated: 0 10px 25px -5px rgba(16, 24, 40, 0.08), 0 4px 10px -4px rgba(16, 24, 40, 0.04);
+
+  /* Motion */
+  --if-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --if-duration-fast: 120ms;
+}
+
+.if-tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+.if-display {
+  letter-spacing: -0.025em;
+}
+
+.if-eyebrow {
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.if-card {
+  background-color: var(--if-bg-card);
+  border: 1px solid var(--if-border);
+  border-radius: var(--if-radius-lg);
+  box-shadow: var(--if-shadow-card);
+}
+
+.if-header-glass {
+  background-color: var(--if-bg-header);
+  backdrop-filter: blur(16px) saturate(140%);
+  -webkit-backdrop-filter: blur(16px) saturate(140%);
+}
+
+.if-pressable {
+  transition: transform var(--if-duration-fast) var(--if-ease-out),
+    background-color var(--if-duration-fast) ease,
+    border-color var(--if-duration-fast) ease,
+    box-shadow var(--if-duration-fast) ease;
+}
+
+.if-pressable:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .if-pressable,
+  * {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+  .if-pressable:active:not(:disabled) {
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .if-header-glass {
+    background-color: var(--if-bg-card);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+}
+
+@media (prefers-contrast: more) {
+  :root {
+    --if-border: #98a2b3;
+    --if-border-strong: #667085;
+    --if-text-secondary: #344054;
+  }
+}

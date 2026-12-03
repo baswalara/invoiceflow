@@ -1,0 +1,51 @@
+services:
+  - type: web
+    name: invoiceflow-api
+    runtime: docker
+    plan: free
+    region: singapore
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /health
+    autoDeployTrigger: commit
+    envVars:
+      - key: ENVIRONMENT
+        value: production
+      - key: DATABASE_URL
+        sync: false
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_SERVICE_ROLE_KEY
+        sync: false
+      - key: SUPABASE_STORAGE_BUCKET
+        value: invoice-documents
+      - key: FRONTEND_ORIGIN
+        value: https://invoiceflow-frontend.onrender.com
+      - key: DEMO_PASSWORD
+        sync: false
+      - key: SESSION_SECRET
+        generateValue: true
+      - key: MAX_UPLOAD_MB
+        value: "10"
+      - key: MAX_PDF_PAGES
+        value: "10"
+      - key: OCR_DPI
+        value: "150"
+      - key: OCR_LANGUAGE
+        value: eng
+      - key: FIELD_CONFIDENCE_THRESHOLD
+        value: "0.90"
+
+  - type: web
+    name: invoiceflow-frontend
+    runtime: static
+    rootDir: frontend
+    buildCommand: npm ci && npm run build
+    staticPublishPath: dist
+    autoDeployTrigger: commit
+    envVars:
+      - key: VITE_API_BASE_URL
+        value: https://invoiceflow-api.onrender.com
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html
